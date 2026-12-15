@@ -686,7 +686,7 @@ function mobileLayout(force=false){
  const body=document.body;
  body.classList.add('handheld');body.dataset.view=view;
  body.classList.toggle('turned',!!turn);
- body.classList.toggle('nofull',!document.fullscreenEnabled||!!turn&&view==='match'&&w<690);
+ body.classList.toggle('nofull',!document.fullscreenEnabled||!!turn&&view==='match'&&Math.max(W,H)<690);
  const w=Math.max(W,H),h=Math.min(W,H);
  const safe=getComputedStyle($('insets'));
  const [up,right,down,left]=['Top','Right','Bottom','Left'].map(d=>parseFloat(safe['padding'+d])||0);
