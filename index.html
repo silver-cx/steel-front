@@ -83,13 +83,29 @@ body.handheld{overflow:hidden;touch-action:none;background:#0c0d19;position:fixe
 #effects{margin:.55em 0 0;letter-spacing:0;font:bold 1em system-ui;color:#81e6f8}
 .handheld.play #pad{position:absolute;inset:0;display:block;pointer-events:none;touch-action:none;margin:0}
 .handheld #stick,.handheld #shoot{pointer-events:auto;position:absolute;top:67%;transform:translate(-50%,-50%);touch-action:none}
-.handheld #stick{left:calc(var(--ctrl) + var(--wing) / 2);width:var(--pad);height:var(--pad);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);background:radial-gradient(circle,#393645 0 29%,#13121f 30% 36%,#1b192a 37% 61%,#0d0c18 62% 67%,#38364a 68% 69%,transparent 70%)}
-.handheld #stick button{width:100%;height:100%;font-size:1.3em;border-radius:9px;color:#fdf1d2;border:1px solid #151322;background:linear-gradient(#575368,#363346);box-shadow:inset 0 2px #837e92,inset 0 -4px #252231,0 2px #090918}
-.handheld #stick button.down{background:linear-gradient(#ffdf7a,#f28d31);color:#281928;box-shadow:inset 0 -2px #bd5f20}
+.handheld #stick{left:calc(var(--ctrl) + var(--wing) / 2);width:var(--pad);height:var(--pad);cursor:grab}
+#stick>*{position:absolute;pointer-events:none}
+#stick .socket{
+ inset:3%;border-radius:50%;background:radial-gradient(circle,#171522 33%,#302d43 34%,#212036 67%,#101020 68%);
+ box-shadow:0 0 0 2px #0b0b17,0 0 0 4px #48455e,inset 0 5px 12px #060613,0 5px 9px #080715;
+}
+#stick .marks{inset:0;width:100%;height:100%;fill:none;stroke:#9792ac;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#stick .marks .active{stroke:#ffcf57;filter:drop-shadow(0 0 2px #ffa42d)}
+#stick .rim{inset:0;width:100%;height:100%;fill:none;stroke:#ffcc5c;stroke-width:2.2;stroke-linecap:round;opacity:0}
+#stick.steering .rim{opacity:1}
+#grip{
+ inset:29%;border-radius:50%;background:radial-gradient(circle at 43% 27%,#fff2a1,#ffc54c 51%,#ef881c 90%);
+ box-shadow:inset 0 3px #fff3ab,inset 0 -5px #bd591a,0 0 0 2px #451f1b,0 6px 8px #080713ad;
+ transition:transform .13s cubic-bezier(.2,.8,.25,1);will-change:transform;
+}
+#grip:before{content:"";position:absolute;inset:13% 13% 18%;border-radius:50%;background:linear-gradient(#f5a72e,#ffdc70);box-shadow:inset 0 2px 4px #c46520aa,0 1px #fff6ba}
+#grip:after{content:"";position:absolute;inset:35%;background:radial-gradient(circle,#9d551b99 26%,transparent 31%) 0 0 / 33.33% 33.33%;transform:translateY(-9%)}
+#stick.dragging{cursor:grabbing}
+#stick.dragging #grip{transition:none}
 .handheld #shoot{left:calc(100% - var(--ctrl) - var(--wing) / 2);width:var(--fire);height:var(--fire);border-radius:50%;background:radial-gradient(circle at 40% 24%,#ff8560,#eb492d 68%,#c32b25);border:3px solid #541d29;box-shadow:inset 0 4px #ffa474,inset 0 -7px #982137,0 0 0 6px #171322,0 0 0 8px #514057,0 10px 14px #0008;color:#fff4db;font:bold 1.25em system-ui;letter-spacing:.1em;text-indent:.1em;text-shadow:0 2px #b23228}
 .handheld #shoot.down{background:#cb3b23;box-shadow:inset 0 4px #96252b,0 0 0 6px #171322,0 0 0 8px #ffae4b}
 .handheld #pad:after,.handheld #pad:before{position:absolute;bottom:4%;width:var(--wing);text-align:center;font-size:.82em;letter-spacing:.15em;color:#b4abc3}
-.handheld #pad:before{content:"滑动移动";left:var(--ctrl)}
+.handheld #pad:before{content:"拖动摇杆";left:var(--ctrl)}
 .handheld #pad:after{content:"按住连射";right:var(--ctrl)}
 .handheld[data-view=match]:not(.play) .rail{opacity:.45}
 .handheld .buttons button:active,#homescreen button:active{transform:translateY(2px)}
@@ -110,7 +126,18 @@ body.handheld{overflow:hidden;touch-action:none;background:#0c0d19;position:fixe
 <div id="homescreen"><div id="stageName"></div><button id="start">▶ 开始游戏</button><button id="choose">选择关卡</button><button id="tips">作战指南</button><small>左手移动 · 右手连射</small></div>
 <div class="rail" id="stats"><div class="section" id="stageId"></div><div class="st" id="mapName"></div><div class="numbers"><span>敌军<b id="left"></b></span><span>战车<b id="car" class="fleet"></b></span></div><div id="health">基地<i></i><i></i><i></i></div></div>
 <div class="rail" id="points">SCORE<strong id="pointsValue"></strong><div id="effects"></div></div>
-<div id="pad"><div id="stick"><button style="grid-area:1/2" data-dir="0" aria-label="上">▲</button><button style="grid-area:2/1" data-dir="3" aria-label="左">◀</button><button style="grid-area:2/3" data-dir="1" aria-label="右">▶</button><button style="grid-area:3/2" data-dir="2" aria-label="下">▼</button></div><button id="shoot">射击</button></div>
+<div id="pad">
+ <div id="stick" role="group" aria-label="移动摇杆，拖动转向，松手停止">
+  <div class="socket"></div>
+  <svg class="marks" viewBox="0 0 100 100" aria-hidden="true">
+   <path d="M45 13l5-4 5 4"/><path d="M87 45l4 5-4 5"/>
+   <path d="M45 87l5 4 5-4"/><path d="M13 45l-4 5 4 5"/>
+  </svg>
+  <div id="grip"></div>
+  <svg class="rim" viewBox="0 0 100 100" aria-hidden="true"><path d="M26 8.43a48 48 0 0 1 48 0"/></svg>
+ </div>
+ <button id="shoot">射击</button>
+</div>
 </main>
 <script>
 'use strict';
@@ -639,7 +666,7 @@ function guide(){
  tiles.forEach(([c,label],i)=>{let x=92+i*66;terrain(c,x-9,96,i,1);text(label,x,125,9,cream,'center')});
  box(64,139,256,1,'#4a3b50');
  Object.keys(bonuses).forEach((k,i)=>{let x=88+i*52;itemIcon(k,x,159);text(bonuses[k][0],x,177,8,bonuses[k][1],'center')});
- text(navigator.maxTouchPoints?'左手滑动方向键，右手按住射击键连射':'方向键 / WASD 移动，按住 J 或空格连续射击',192,200,10,cream,'center');
+ text(mobileGame?'左手拖动摇杆，右手按住射击键连射':'方向键 / WASD 移动，按住 J 或空格连续射击',192,200,10,cream,'center');
  text(mobileGame?'画面倒置时，点右上角翻转键':'触屏使用方向盘和射击键，暂停可返回主菜单',192,216,9,muted,'center');
  menuBtn(0,'返回主菜单',132,232,120,()=>change('home'))
 }
@@ -749,8 +776,8 @@ function gamePoint(e,node){
  return turn===1?[v,1-u]:turn===-1?[1-v,u]:[u,v]
 }
 const dirs=[],fires=new Set(),directions={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
-let touchDir=null,touchFire=false;
-function clearInput(){dirs.length=0;fires.clear();touchDir=null;touchFire=false;document.querySelectorAll('.down').forEach(e=>e.classList.remove('down'))}
+let touchDir=null,touchFire=false,stickPointer=null;
+function clearInput(){dirs.length=0;fires.clear();resetStick();touchFire=false;$('shoot').classList.remove('down')}
 function pauseGame(){if(scene==='playing'||scene==='intro')change('pause');else if(scene==='pause')change('playing')}
 function audioIcon(){
  $('wave').setAttribute('d',sound?'M13 6h2v2h-2zm2 2h2v4h-2zm-2 4h2v2h-2zm3-9h2v3h-2zm2 3h2v8h-2zm-2 8h2v3h-2z':'M13 7h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm0-4h2v2h-2zm-4 4h2v2h-2z');
@@ -802,14 +829,32 @@ function zoneAt(e){
 screenCanvas.onpointermove=e=>{let z=zoneAt(e);if(e.pointerType==='mouse'&&z&&z.i>=0&&choice!==z.i){choice=z.i;note(425,320,.05)}screenCanvas.style.cursor=z?'pointer':'default'};
 document.oncontextmenu=e=>{if(e.target.closest('#pad,#game'))e.preventDefault()};
 screenCanvas.onpointerdown=e=>{unlock();screenCanvas.focus({preventScroll:true});activate(zoneAt(e))};
-function padDir(e){
- let [u,v]=gamePoint(e,$('stick')),x=u-.5,y=v-.5;
- touchDir=Math.hypot(x,y)<.085?null:Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0);
- document.querySelectorAll('#stick button').forEach(b=>b.classList.toggle('down',+b.dataset.dir===touchDir))
+const stick=$('stick'),grip=$('grip'),marks=stick.querySelectorAll('.marks path'),rim=stick.querySelector('.rim');
+function resetStick(e){
+ if(e&&e.pointerId!==stickPointer)return;
+ stickPointer=null;touchDir=null;
+ stick.classList.remove('dragging','steering');
+ grip.style.transform='';
+ marks.forEach(m=>m.classList.remove('active'))
 }
-$('stick').onpointerdown=e=>{unlock();$('stick').setPointerCapture(e.pointerId);padDir(e)};
-$('stick').onpointermove=e=>{if($('stick').hasPointerCapture(e.pointerId))padDir(e)};
-$('stick').onlostpointercapture=()=>{touchDir=null;document.querySelectorAll('#stick button').forEach(b=>b.classList.remove('down'))};
+function padDir(e){
+ if(e.pointerId!==stickPointer)return;
+ const [u,v]=gamePoint(e,stick),x=u-.5,y=v-.5,r=Math.hypot(x,y);
+ // The thumb follows the finger around the circle. Only gameplay snaps to four axes.
+ const travel=stick.clientWidth*Math.min(1,.24/(r||1));
+ grip.style.transform='translate('+x*travel+'px,'+y*travel+'px)';
+ touchDir=r<.085?null:Math.abs(x)>Math.abs(y)?(x>0?1:3):(y>0?2:0);
+ stick.classList.toggle('steering',touchDir!==null);
+ if(touchDir!==null)rim.style.transform='rotate('+touchDir*90+'deg)';
+ marks.forEach((m,i)=>m.classList.toggle('active',i===touchDir))
+}
+stick.onpointerdown=e=>{
+ if(stickPointer!==null||scene==='pause')return;
+ unlock();stick.setPointerCapture(e.pointerId);stickPointer=e.pointerId;
+ stick.classList.add('dragging');padDir(e)
+};
+stick.onpointermove=padDir;
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=resetStick;
 $('shoot').onpointerdown=e=>{unlock();$('shoot').setPointerCapture(e.pointerId);touchFire=true;$('shoot').classList.add('down');if(scene==='playing'&&!hero.dead){if(touchDir!=null)hero.d=touchDir;fire(hero,true)}};
 $('shoot').onlostpointercapture=()=>{touchFire=false;$('shoot').classList.remove('down')};
 window.addEventListener('blur',()=>{clearInput();if(scene==='playing'||scene==='intro')pauseGame()});
